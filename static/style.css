@@ -26,3 +26,10 @@ button:hover { background: #eef3fc; }
 .warn { color: #b9770e; font-weight: 600; }
 .muted { color: #777; }
 .notice { font-size: .85rem; color: #666; border-top: 1px solid #eee; padding-top: 10px; }
+.hint { margin-top: -6px; color: #555; font-size: .9rem; }
+.upload { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.upload input[type=file] { width: auto; flex: 1 1 240px; }
+.ok { color: #1e8e5a; font-weight: 600; }
+.needs-check { border-color: #d68910; box-shadow: 0 0 0 3px rgba(214,137,16,.25); }
+.pdftext { white-space: pre-wrap; font-size: .8rem; background: #f4f5f7; padding: 8px; border-radius: 6px; max-height: 240px; overflow: auto; }
+details { margin-top: 8px; }

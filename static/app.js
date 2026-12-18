@@ -81,3 +81,45 @@ form.addEventListener("submit", async (ev) => {
     out.replaceChildren(el("p", "error", "Could not reach the server."));
   }
 });
+
+
+// ---- PDF upload: read a claim form and pre-fill the form for review ----
+const pdfInput = document.getElementById("pdfFile");
+const pdfStatus = document.getElementById("pdfStatus");
+const FIELD_LABELS = { claim_id: "Claim ID", policy_id: "Policy ID", claim_type: "Claim type",
+                       incident_date: "Incident date", amount: "Amount" };
+
+document.getElementById("readPdf").addEventListener("click", async () => {
+  const file = pdfInput.files[0];
+  pdfStatus.replaceChildren();
+  form.querySelectorAll(".needs-check").forEach((e) => e.classList.remove("needs-check"));
+  if (!file) { pdfStatus.append(el("p", "error", "Choose a PDF first.")); return; }
+  if (file.size > 5 * 1024 * 1024) { pdfStatus.append(el("p", "error", "PDF is too large (max 5 MB).")); return; }
+  const key = keyInput.value.trim();
+  try { sessionStorage.setItem("claimKey", key); } catch (e) {}
+  pdfStatus.append(el("p", "muted", "Reading PDF…"));
+  const fd = new FormData();
+  fd.append("file", file);
+  try {
+    const res = await fetch("/claims/extract", { method: "POST", headers: { "X-API-Key": key }, body: fd });
+    const data = await res.json();
+    pdfStatus.replaceChildren();
+    if (!res.ok) { pdfStatus.append(el("p", "error", data.detail || `Error ${res.status}`)); return; }
+    const f = data.fields;
+    for (const k of ["claim_id", "policy_id", "claim_type", "incident_date", "amount", "description"]) {
+      if (f[k] !== undefined) form.elements[k].value = f[k];
+    }
+    form.elements.documents.value = (f.documents || []).join(", ");
+    pdfStatus.append(el("p", "ok", "Form filled from the PDF. Check the details, then click Process claim."));
+    if (f.missing.length) {
+      pdfStatus.append(el("p", "warn", "Not found in the PDF, please fill in: " + f.missing.map((m) => FIELD_LABELS[m]).join(", ")));
+      f.missing.forEach((m) => form.elements[m].classList.add("needs-check"));
+    }
+    const det = el("details");
+    det.append(el("summary", "", "Text read from the PDF"), el("pre", "pdftext", data.text_preview));
+    pdfStatus.append(det);
+    form.scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) {
+    pdfStatus.replaceChildren(el("p", "error", "Could not reach the server."));
+  }
+});

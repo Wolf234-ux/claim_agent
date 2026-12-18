@@ -8,6 +8,8 @@ Guardrails at the API layer:
   * Per-client rate limit, so nobody can burn through the AI budget.
   * Strict input validation: known claim types, sane amounts and dates, size limits.
   * LLM mode only when an AI key is configured; otherwise rules mode only.
+  * PDF upload: PDF only, 5 MB, 10 pages, text only; the file is never stored and nothing
+    in it is executed. Extracted fields only pre-fill the form for a person to check.
   * Errors never expose internals. Security headers on every response.
 """
 
@@ -20,17 +22,19 @@ from datetime import date
 from pathlib import Path
 from typing import List, Literal
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi import Depends, FastAPI, File, Header, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from claim_agent import process_claim
+from claim_agent.extract import extract_claim, pdf_to_text
 from claim_agent.tools import REQUIRED_DOCS
 
 STATIC = Path(__file__).resolve().parent / "static"
 RATE_LIMIT = int(os.getenv("RATE_LIMIT_PER_MINUTE", "20"))
 MAX_AMOUNT = 10_000_000
+MAX_PDF_BYTES = 5 * 1024 * 1024  # 5 MB
 
 app = FastAPI(title="Claim Automation Agent", version="1.1.0")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
@@ -151,3 +155,21 @@ def submit_claim(claim: Claim, mode: Literal["rules", "llm"] = "rules"):
     result["notice"] = ("Demo data only. Decisions are recommendations. Large payouts, fraud flags "
                         "and unclear cases go to a human.")
     return result
+
+
+@app.post("/claims/extract", dependencies=[Depends(rate_limit), Depends(require_api_key)])
+async def extract_from_pdf(file: UploadFile = File(...)):
+    data = await file.read(MAX_PDF_BYTES + 1)
+    if len(data) > MAX_PDF_BYTES:
+        raise HTTPException(413, "PDF is too large (max 5 MB).")
+    if not data.startswith(b"%PDF-"):
+        raise HTTPException(415, "That file is not a PDF.")
+    try:
+        text = pdf_to_text(data)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    except Exception:
+        raise HTTPException(422, "Could not read this PDF. Try another copy.")
+    fields = extract_claim(text)
+    return {"fields": fields, "text_preview": text[:1500],
+            "notice": "Read from the PDF. Check every field before processing the claim."}

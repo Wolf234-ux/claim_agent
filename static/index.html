@@ -19,7 +19,18 @@
     </section>
 
     <section class="card">
-      <h2>2. Claim</h2>
+      <h2>2. Upload a claim form (optional)</h2>
+      <p class="hint">Upload a claim form PDF (up to 5 MB). The agent reads the details and fills in the form below. Check every field before you process the claim.</p>
+      <div class="upload">
+        <input id="pdfFile" type="file" accept="application/pdf,.pdf">
+        <button type="button" id="readPdf">Read PDF</button>
+      </div>
+      <div id="pdfStatus" aria-live="polite"></div>
+    </section>
+
+    <section class="card">
+      <h2>3. Claim</h2>
+      <p class="hint">Enter your own claim, pick a sample, or upload a PDF above. Demo policies: POL-1001 (health), POL-1002 (motor), POL-1003 (health, expired).</p>
       <div class="samples">
         Try a sample:
         <button type="button" data-sample="CLM-001">Valid hospital claim</button>
@@ -50,7 +61,7 @@
     </section>
 
     <section class="card hidden" id="resultCard">
-      <h2>3. Result</h2>
+      <h2>4. Result</h2>
       <div id="decision"></div>
       <h3>Steps the agent took</h3>
       <ol id="trace"></ol>
