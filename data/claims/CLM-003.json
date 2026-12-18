@@ -1,0 +1,9 @@
+{
+  "claim_id": "CLM-003",
+  "policy_id": "POL-1003",
+  "claim_type": "hospitalization",
+  "incident_date": "2026-09-05",
+  "amount": 40000,
+  "documents": ["discharge_summary", "hospital_bills"],
+  "description": "Hospitalized for 2 days due to food poisoning."
+}

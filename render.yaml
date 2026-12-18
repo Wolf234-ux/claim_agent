@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: claim-agent
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: CLAIM_AGENT_API_KEY
+        generateValue: true      # Render creates a random access key; copy it from the dashboard
+      - key: ANTHROPIC_API_KEY
+        sync: false              # you paste it in the dashboard; it never goes into GitHub
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "20"

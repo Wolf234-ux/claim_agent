@@ -1,0 +1,9 @@
+{
+  "claim_id": "CLM-002",
+  "policy_id": "POL-1002",
+  "claim_type": "theft",
+  "incident_date": "2026-12-01",
+  "amount": 290000,
+  "documents": ["fir_copy"],
+  "description": "My car was stolen from outside my house at night. FIR filed at the local police station the next morning."
+}

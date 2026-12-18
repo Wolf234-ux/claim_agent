@@ -1,0 +1,38 @@
+[
+  {
+    "policy_id": "POL-1001",
+    "holder": "Rohan Mehta",
+    "type": "health",
+    "start_date": "2026-01-01",
+    "end_date": "2026-12-31",
+    "coverage": ["hospitalization", "surgery", "diagnostics"],
+    "sum_insured": 500000,
+    "deductible": 5000,
+    "claims_used": 0,
+    "prior_claims": 1
+  },
+  {
+    "policy_id": "POL-1002",
+    "holder": "Anita Shah",
+    "type": "motor",
+    "start_date": "2026-11-20",
+    "end_date": "2027-11-19",
+    "coverage": ["accident", "theft"],
+    "sum_insured": 300000,
+    "deductible": 2500,
+    "claims_used": 0,
+    "prior_claims": 0
+  },
+  {
+    "policy_id": "POL-1003",
+    "holder": "Vikram Patel",
+    "type": "health",
+    "start_date": "2025-06-01",
+    "end_date": "2026-05-31",
+    "coverage": ["hospitalization", "diagnostics"],
+    "sum_insured": 200000,
+    "deductible": 2000,
+    "claims_used": 0,
+    "prior_claims": 0
+  }
+]

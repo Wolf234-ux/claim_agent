@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claim Automation Agent</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Claim Automation Agent</h1>
+    <p class="sub">Checks coverage, fraud risk and payout, then recommends a decision. Risky or large claims always go to a human.</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Access key</h2>
+      <input id="apiKey" type="password" placeholder="Enter the access key you were given" autocomplete="off">
+    </section>
+
+    <section class="card">
+      <h2>2. Claim</h2>
+      <div class="samples">
+        Try a sample:
+        <button type="button" data-sample="CLM-001">Valid hospital claim</button>
+        <button type="button" data-sample="CLM-002">Risky theft claim</button>
+        <button type="button" data-sample="CLM-003">Expired policy</button>
+      </div>
+      <form id="claimForm">
+        <div class="grid">
+          <label>Claim ID <input name="claim_id" required placeholder="CLM-004"></label>
+          <label>Policy ID <input name="policy_id" required placeholder="POL-1001"></label>
+          <label>Claim type
+            <select name="claim_type" required>
+              <option>hospitalization</option><option>surgery</option><option>diagnostics</option>
+              <option>accident</option><option>theft</option>
+            </select>
+          </label>
+          <label>Incident date <input name="incident_date" type="date" required></label>
+          <label>Amount (₹) <input name="amount" type="number" min="1" step="1" required></label>
+          <label>Mode
+            <select name="mode"><option value="rules">Rules (no AI)</option><option value="llm">AI agent (Claude)</option></select>
+          </label>
+        </div>
+        <label>Documents (comma separated) <input name="documents" placeholder="discharge_summary, hospital_bills"></label>
+        <label>Description <textarea name="description" rows="3" maxlength="2000"></textarea></label>
+        <button type="submit" class="primary">Process claim</button>
+      </form>
+    </section>
+
+    <section class="card hidden" id="resultCard">
+      <h2>3. Result</h2>
+      <div id="decision"></div>
+      <h3>Steps the agent took</h3>
+      <ol id="trace"></ol>
+      <p class="notice" id="notice"></p>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
