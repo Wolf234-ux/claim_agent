@@ -2,8 +2,8 @@
   "claim_id": "CLM-001",
   "policy_id": "POL-1001",
   "claim_type": "hospitalization",
-  "incident_date": "2026-10-12",
+  "incident_date": "2026-12-05",
   "amount": 85000,
   "documents": ["discharge_summary", "hospital_bills", "id_proof"],
-  "description": "Admitted to Apollo Hospital, Ahmedabad for 3 days with dengue fever. Discharged on 15 Oct. Requesting reimbursement of hospital bills."
+  "description": "Admitted to Apollo Hospital, Ahmedabad for 3 days with dengue fever. Discharged on 8 Dec. Requesting reimbursement of hospital bills."
 }

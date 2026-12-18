@@ -3,7 +3,15 @@ import json
 from pathlib import Path
 from types import SimpleNamespace as NS
 
-from claim_agent import process_claim
+from datetime import date
+
+from claim_agent import process_claim as _process
+
+TODAY = date(2026, 12, 18)
+
+
+def process_claim(claim, **kw):
+    return _process(claim, today=TODAY, **kw)
 
 CLAIMS = Path(__file__).resolve().parent.parent / "data" / "claims"
 
@@ -89,3 +97,14 @@ def test_description_is_wrapped_as_untrusted():
     from claim_agent.agent import _user_message
     msg = _user_message(load("CLM-001"))
     assert "<claimant_description>" in msg and "</claimant_description>" in msg
+
+
+def test_ai_cannot_approve_a_late_claim():
+    c = load("CLM-001") | {"incident_date": "2026-10-15"}  # 64 days old
+    r = process_claim(c, mode="llm", client=FakeClient([decide(c, "APPROVE", 80000)]))
+    assert r["decision"]["decision"] == "ESCALATE" and r["decision"]["guardrail_override"]
+
+
+def test_ai_is_told_todays_date():
+    from claim_agent.agent import _user_message
+    assert "Today's date: 2026-12-18" in _user_message(load("CLM-001"), TODAY)

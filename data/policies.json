@@ -4,7 +4,7 @@
     "holder": "Rohan Mehta",
     "type": "health",
     "start_date": "2026-01-01",
-    "end_date": "2026-12-31",
+    "end_date": "2027-12-31",
     "coverage": ["hospitalization", "surgery", "diagnostics"],
     "sum_insured": 500000,
     "deductible": 5000,

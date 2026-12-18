@@ -1,10 +1,13 @@
+const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 const SAMPLES = {
-  "CLM-001": { claim_id: "CLM-001", policy_id: "POL-1001", claim_type: "hospitalization", incident_date: "2026-10-12", amount: 85000,
+  "CLM-001": { claim_id: "CLM-001", policy_id: "POL-1001", claim_type: "hospitalization", incident_date: daysAgo(13), amount: 85000,
     documents: "discharge_summary, hospital_bills, id_proof",
-    description: "Admitted to Apollo Hospital, Ahmedabad for 3 days with dengue fever. Discharged on 15 Oct. Requesting reimbursement of hospital bills." },
+    description: "Admitted to Apollo Hospital, Ahmedabad for 3 days with dengue fever. Discharged after 3 days. Requesting reimbursement of hospital bills." },
   "CLM-002": { claim_id: "CLM-002", policy_id: "POL-1002", claim_type: "theft", incident_date: "2026-12-01", amount: 290000,
     documents: "fir_copy",
     description: "My car was stolen from outside my house at night. FIR filed at the local police station the next morning." },
+  "LATE": { claim_id: "CLM-004", policy_id: "POL-1001", claim_type: "hospitalization", incident_date: daysAgo(64), amount: 60000,
+    documents: "discharge_summary, hospital_bills", description: "Hospital stay for 4 days. Forgot to file the claim earlier." },
   "CLM-003": { claim_id: "CLM-003", policy_id: "POL-1003", claim_type: "hospitalization", incident_date: "2026-09-05", amount: 40000,
     documents: "discharge_summary, hospital_bills", description: "Hospitalized for 2 days due to food poisoning." },
 };

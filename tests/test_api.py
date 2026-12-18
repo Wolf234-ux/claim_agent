@@ -1,4 +1,5 @@
 import json
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -23,7 +24,10 @@ def client():
 
 
 def claim(name="CLM-001", **over):
-    return json.loads((CLAIMS / f"{name}.json").read_text()) | over
+    c = json.loads((CLAIMS / f"{name}.json").read_text())
+    if name == "CLM-001":  # keep the valid sample recent, whatever today is
+        c["incident_date"] = (date.today() - timedelta(days=5)).isoformat()
+    return c | over
 
 
 def post(client, body, key=KEY, mode="rules"):
@@ -71,3 +75,9 @@ def test_rate_limit(client, monkeypatch):
     monkeypatch.setattr(app_module, "RATE_LIMIT", 3)
     codes = [post(client, claim()).status_code for _ in range(4)]
     assert codes == [200, 200, 200, 429]
+
+
+def test_late_claim_via_api(client):
+    old = (date.today() - timedelta(days=45)).isoformat()
+    d = post(client, claim(incident_date=old)).json()["decision"]
+    assert d["decision"] == "ESCALATE" and "45 days" in d["reason"]
